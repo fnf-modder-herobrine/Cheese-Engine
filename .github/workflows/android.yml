@@ -45,7 +45,7 @@ jobs:
       - name: Unpack mobile assets
         run: |
           mkdir -p assets/shared
-          unzip -o mobile-assets.zip -d assets/shared
+          unzip -o mobile.zip -d assets/shared
 
       - name: Configure Android SDK/NDK
         run: |
