@@ -1,0 +1,47 @@
+name: Android Build
+on: workflow_dispatch
+
+env:
+  HAXE_VERSION: 4.3.7
+
+jobs:
+  build:
+    name: Android ${{ matrix.arch }}
+    runs-on: macos-15
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            buildArgs: "android -final -ONLY_ARM64"
+          - arch: x32
+            buildArgs: "android -final -ONLY_ARMV7"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@main
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Install libraries
+        run: |
+          cd setup
+          sh android.sh
+
+      - name: Configure Android SDK/NDK
+        run: |
+          haxelib run lime config ANDROID_SDK $ANDROID_HOME
+          haxelib run lime config ANDROID_NDK_ROOT $ANDROID_NDK_LATEST_HOME
+          haxelib run lime config JAVA_HOME $JAVA_HOME_17_arm64
+          haxelib run lime config ANDROID_SETUP true
+
+      - name: Compile
+        run: haxelib run lime build ${{ matrix.buildArgs }}
+
+      - name: Upload APK
+        uses: actions/upload-artifact@main
+        with:
+          name: CheeseEngine-Android-${{ matrix.arch }}
+          path: export/release/android/bin/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
