@@ -42,6 +42,11 @@ jobs:
           haxelib install away3d
           haxelib git extension-androidtools https://github.com/MaysLastPlay77/extension-androidtools.git
 
+      - name: Unpack mobile assets
+        run: |
+          mkdir -p assets/shared
+          unzip -o mobile-assets.zip -d assets/shared
+
       - name: Configure Android SDK/NDK
         run: |
           haxelib run lime config ANDROID_SDK $ANDROID_HOME
